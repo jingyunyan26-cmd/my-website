@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨領域學習立委質詢模擬器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+      color: white;
+      padding: 2rem 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .header p {
+      font-size: 14px;
+      opacity: 0.95;
+    }
+    
+    .main {
+      padding: 0 1.5rem 2rem;
+    }
+    
+    .scenario-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .scenario-btn {
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .scenario-btn:hover {
+      border-color: #0066cc;
+      color: #0066cc;
+    }
+    
+    .scenario-btn.active {
+      background: #0066cc;
+      color: white;
+      border-color: #0066cc;
+    }
+    
+    .content-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    
+    @media (max-width: 1000px) {
+      .content-area {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .panel {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .panel h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      color: #222;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .risk-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    
+    .risk-high {
+      background: #fee;
+      color: #c33;
+    }
+    
+    .question-box {
+      background: #e3f2fd;
+      border-left: 4px solid #0066cc;
+      padding: 1.2rem;
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .question-box h3 {
+      font-size: 13px;
+      color: #0052a3;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+    
+    .question-box p {
+      font-size: 14px;
+      color: #0066cc;
+      line-height: 1.6;
+    }
+    
+    .evidence-item {
+      background: #f0f8ff;
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      border-left: 3px solid #4caf50;
+    }
+    
+    .evidence-label {
+      font-size: 12px;
+      color: #2e7d32;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .evidence-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1b5e20;
+      margin-bottom: 4px;
+    }
+    
+    .evidence-detail {
+      font-size: 12px;
+      color: #558b2f;
+    }
+    
+    .response-item {
+      background: #fff8e1;
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      border-left: 3px solid #fbc02d;
+    }
+    
+    .response-label {
+      font-size: 12px;
+      color: #f57f17;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    
+    .response-text {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 1.2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid #e0e0e0;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+      background: #f5f5f5;
+      border-color: #0066cc;
+      color: #0066cc;
+    }
+    
+    .btn.primary {
+      background: #0066cc;
+      color: white;
+      border-color: #0066cc;
+    }
+    
+    .btn.primary:hover {
+      background: #0052a3;
+      border-color: #0052a3;
+    }
+    
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    @media (max-width: 1000px) {
+      .right-column {
+        order: 2;
+      }
+      
+      .content-area > .panel:first-child {
+        order: 1;
+      }
+    }
+    
+    .strategy-type {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📚 跨領域學習政策</h1>
+      <p>立委最尖銳質詢 5 問 — 完整準備工具</p>
+    </div>
+    
+    <div class="main">
+      <div class="scenario-selector" id="scenarioSelector"></div>
+      
+      <div class="content-area">
+        <div class="panel">
+          <h2>
+            <span>💬</span>
+            立委質詢
+          </h2>
+          <div id="riskBadge"></div>
+          <div id="questionContent"></div>
+          <div class="action-buttons">
+            <button class="btn" onclick="alert('在 Claude Projects 中繼續提問，取得更多版本的質詢文本')">更激進的問法</button>
+            <button class="btn" onclick="alert('在 Claude Projects 中提問，獲得不同角度的質詢')">換個角度</button>
+          </div>
+        </div>
+        
+        <div class="right-column">
+          <div class="panel">
+            <h2>
+              <span>📊</span>
+              支持數據
+            </h2>
+            <div id="evidenceContent"></div>
+          </div>
+          
+          <div class="panel">
+            <h2>
+              <span>💡</span>
+              建議回應策略
+            </h2>
+            <div id="responseContent"></div>
+            <div class="action-buttons">
+              <button class="btn" onclick="alert('複製本回應到 Claude Projects，請求生成新聞稿版本')">生成新聞稿</button>
+              <button class="btn primary" onclick="alert('複製本回應到 Claude Projects，邀請 Claude 扮演立委進行追蹤質詢')">角色練習</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        id: 'policy-effect',
+        label: '質詢1：政策效果反轉',
+        risk: '高風險',
+        question: `部長，我看到一個很驚人的現象。教育部推行高教深耕計畫以來，一般大學畢業生取得輔系資格的比率，106年是2.31%，逐年上升到111年達到最高的2.87%，結果112、113年又開始往下降，113年掉到2.79%。這表示什麼？表示越推越少人修輔系！
+
+您告訴我，這到底是政策失效了，還是因為其他原因？如果真的是失效了，為什麼還要繼續投入高教深耕經費？`,
+        evidence: [
+          { 
+            label: '雙主修比率持續成長', 
+            value: '106年1.50% → 113年2.14% (+43%)', 
+            detail: '取得雙主修資格人數比率' 
+          },
+          { 
+            label: '修畢人次實際增加', 
+            value: '106年1,570人 → 113年2,234人 (+42%)', 
+            detail: '雙主修資格取得人數' 
+          },
+          { 
+            label: '高教深耕優良實務認可', 
+            value: '21例優良實務', 
+            detail: '公7校9例、私12校12例' 
+          }
+        ],
+        responses: [
+          { 
+            label: '核心邏輯轉變', 
+            text: `感謝委員的提醒。輔系比率下降確實是事實，但這反映的不是政策失效，而是學生學習選擇的進化。同時期我們看到雙主修比率從106年的1.50%穩定上升到113年的2.14%，成長43%。畢業生取得雙主修資格的實際人數，從106年的1,570人增加到113年的2,234人。
+
+這顯示，在我們鼓勵跨領域學習的政策下，許多學生選擇了更深度的雙主修，而非相對較淺的輔系。我們的目標不是追求輔系比率最大化，而是實現跨領域學習。數據顯示，這個目標正在達成。` 
+          },
+          { 
+            label: '未完成學生成效', 
+            text: `跨領域課程的就業價值已獲得業界認可。文科生跨工程領域，起薪可增6,000元。商管跨數學電算，起薪增幅達21%。這些不是虛擬的理論，而是104人力銀行近期5,000人樣本的真實數據。` 
+          },
+          { 
+            label: '後續精進方向', 
+            text: `我承認輔系比率下降可能反映某些問題：課程難度太高？導師輔導不足？學生時間有限？我們都在追查。針對技專校院，我們已制定特別方案，並在跨域彈性修業試辦計畫中納入29所學校（2026年擴大），目的就是讓各類型學生都有機會參與。` 
+          }
+        ]
+      },
+      {
+        id: 'technical-gap',
+        label: '質詢2：技專校院懸殊差距',
+        risk: '高風險',
+        question: `部長，我要戳一個更嚴肅的問題：教育平等。
+
+一般大學的雙主修比率是2.14%，但技專校院呢？只有0.25%。相差將近9倍！
+
+這代表技職學生獲得跨域學習機會的比例，遠遠低於一般大學學生。而技職學生更需要跨域能力來增強就業競爭力啊！結果呢？我們給了他們最少的支持。
+
+教育部的答覆讓我很失望。說什麼「技職教育性質不同」，這不是藉口，這是在承認你們根本沒有認真看待技職教育的跨域需求。
+
+部長，請問你的技職校院跨域學習有什麼具體的改善目標嗎？`,
+        evidence: [
+          { 
+            label: '一般大學vs技專懸殊比較', 
+            value: '一般大學2.14% vs 技專0.25%', 
+            detail: '相差9倍，差距明顯' 
+          },
+          { 
+            label: '技專修讀修畢落差', 
+            value: '修讀比率↑近2倍', 
+            detail: '修畢比率提升有限' 
+          },
+          { 
+            label: '跨域彈性修業擴大參與', 
+            value: '從8校→2026年29校', 
+            detail: '包含技專校院在內' 
+          }
+        ],
+        responses: [
+          { 
+            label: '直面問題與承諾', 
+            text: `委員的批評是對的。數據清楚地顯示一般大學2.14%，技專校院只有0.25%。這9倍的差距恰好說明了我們政策設計上的盲點。技職學生因為課程時間緊張、實務訓練密集，在參與跨域學習上確實面臨更多障礙。但這正是我們應該加強支持的地方。
+
+我的承諾：
+1. 立即檢討高教深耕計畫對技專校院的經費配置
+2. 針對技專學生設計「縮短版」或「彈性版」跨域學程
+3. 年底前提交「技職校院跨域學習3年改善計畫」` 
+          },
+          { 
+            label: '課程結構考量', 
+            text: `技專校院和一般大學的課程結構確實不同。一般大學每週授課12-15小時，技專校院每週授課20-25小時（含實習、實驗）。這意味著技職學生能騰出的時間有限。但這不是藉口，而是我們應該用不同方式設計的理由。
+
+我們正在做的事：
+1. 在高教深耕計畫第三期中，增加技專校院跨域學習專案經費
+2. 與技專校院合作開發「模組化跨域課程」（可在1-2年內完成）
+3. 在2026年的29校參與計畫中，包括多所頂級技專校院
+4. 技專校院雙主修比率目標提升至0.5%` 
+          },
+          { 
+            label: '重新定義評量方式', 
+            text: `與其追求『雙主修比率一致』，不如推動『跨域能力認證制度』。讓技職學生能因為他們的實務跨域經驗獲得正式認可。技專學生透過『實習』、『業界實務課程』、『產學合作』來獲得跨域能力，這些不應被忽視。
+
+我承諾在明年上半年推出『跨域能力認證框架』，納入技職學生的各種跨域學習模式。這才是真正的平等。` 
+          }
+        ]
+      },
+      {
+        id: 'trial-rate',
+        label: '質詢3：試辦計畫錄取率過低',
+        risk: '高風險',
+        question: `部長，我再問一個讓我更生氣的問題。
+
+教育部2025年正式實施「跨域彈性修業試辦計畫」，首輪有8所學校參與。你知道台大錄取了多少人嗎？三年只有92人，錄取率大約5成。
+
+這意味著什麼？意味著這個計畫根本不是為一般學生設計的。這是為了菁英學生量身訂製的計畫。一般學生？不好意思，我們沒有位置給你們。
+
+試辦8校，每校選1%到5%的名額。你們是認真的嗎？一個年級5,000人的大學，1%就只有50人。
+
+現在你們說2026年要擴大到29校。那我要問：這29校裡，有多少是國立中小型大學？有多少是私校？
+
+部長，你怎麼解釋這個現象？`,
+        evidence: [
+          { 
+            label: '試辦首輪錄取情況', 
+            value: '台大三年92人', 
+            detail: '錄取率約5成' 
+          },
+          { 
+            label: '試辦校數快速擴大', 
+            value: '8校→2026年29校', 
+            detail: '參與機構成長262%' 
+          },
+          { 
+            label: '試辦計畫名額設計', 
+            value: '各校1%-5%→3%-10%', 
+            detail: '2026年明確提升' 
+          }
+        ],
+        responses: [
+          { 
+            label: '承認並改善', 
+            text: `委員的批評中肯。首輪試辦計畫確實在名額設計上過於保守。但我需要向委員說明設計邏輯：
+
+首輪試辦本來就是『試驗』，目的是驗證制度是否可行、學生是否適應、產業是否認可。我們不能一開始就承諾無法負荷的規模。
+
+台大的例子：三年92人是因為第一年審查嚴格（控制變數），決定錄取誰以觀察成效。現在我們已經有了初步數據，知道這個制度有效。
+
+2026年明確改善：
+1. 29校中，明確規定至少30%必須是非頂尖大學
+2. 個別校別名額由『1%-5%』提升為『3%-10%』
+3. 針對私校、地方校院設立專款補助，鼓勵他們提高名額
+4. 2027年檢討時，參與計畫的學生比例要提升至『全校10%以上』` 
+          },
+          { 
+            label: '差異化策略', 
+            text: `我們的策略不是『均勻』分配，而是『目標導向』分配。我們的承諾是：
+
+• 確保國立中小型大學參與率 > 50%
+• 私立大學至少8校以上
+• 技職校院至少3校
+• 每所學校能獲得加註專長的畢業證書，這在勞動市場上是新的、有競爭力的認證` 
+          },
+          { 
+            label: '教育品質優先', 
+            text: `什麼才是真正的教育民主化？是不加篩選讓所有學生都能進去，然後一半人讀不完、最後反而傷害教育品質？還是嚴謹設計、確保進去的人能學到東西，然後逐步擴大規模？
+
+首先，試辦8校的申請者背景不是只有台清交成的學生。我可以在委員會上提供詳細數據。其次，這個計畫對地方大學學生有幫助——『加註跨域專長』的畢業證書在勞動市場上有競爭力，對就業有幫助，這難道不就是教育民主化嗎？` 
+          }
+        ]
+      },
+      {
+        id: 'completion-gap',
+        label: '質詢4：修讀修畢落差',
+        risk: '高風險',
+        question: `部長，我最後要問的，是一個最能體現問題本質的數字。
+
+教育部自己的數據顯示，技專校院學生修讀學分學程的人次比率，從107學年到112學年，成長了將近一倍——從大約3%漲到5%。看起來很成功，對吧？
+
+但是，你們再看修畢比率。修畢人次比率只有小幅提升。換句話說：
+• 越來越多技專學生開始修跨域課程（✓好現象）
+• 但越來越多技專學生沒有完成課程（✗壞現象）
+
+這代表什麼？代表問題不在「動機」，技職學生想學。問題在「能力」嗎？在「課程設計」嗎？在「老師支持」嗎？還是在「資源不足」嗎？
+
+你們有沒有追蹤過這些「沒修完」的學生，為什麼沒修完？
+
+部長，別只給我統計數字，告訴我你們真正了解這些學生為什麼失敗了。`,
+        evidence: [
+          { 
+            label: '技專修讀vs修畢落差', 
+            value: '修讀比率↑近2倍', 
+            detail: '修畢比率提升有限' 
+          },
+          { 
+            label: '課程困難因素', 
+            value: '時間/課程/支持三層面', 
+            detail: '學生不易平衡主修和跨領域' 
+          },
+          { 
+            label: '訪視調查發現', 
+            value: '課程整合難度、導師輔導不足', 
+            detail: '各校遇到的共同挑戰' 
+          }
+        ],
+        responses: [
+          { 
+            label: '診斷與研究承諾', 
+            text: `委員問得非常好。這個『修讀vs修畢』的落差確實是我們必須直視的問題。我必須坦白：我們的追蹤不夠深入。
+
+根據教育部現有的統計，我們知道『人數』，但我們確實沒有系統性地蒐集『為什麼沒有完成』的原因。根據2024年精準訪視與各校的訪談，我們初步發現幾個可能的因素：
+
+1. 時間衝突：技職學生每週授課20-25小時，騰出時間修跨域課程很困難
+2. 課程銜接：跨域課程有時沒有充分的先備知識說明
+3. 導師支持：並非所有校院都有專門的跨域課程導師
+
+但我必須坦白說，這些只是假說。所以我今天承諾：
+• 年底前，教育部會針對技專校院『未完成跨域課程的學生』進行為期3個月的專案調查
+• 訪談至少500位學生，了解他們的真實困難
+• 明年上半年提交『技專跨域課程完成度改善方案』` 
+          },
+          { 
+            label: '三層面改善方案', 
+            text: `【課程層面】修讀人次大幅成長，說明學校已經開課，學生也有興趣報名。修畢率沒有相應提升，可能反映課程難度、作業量與學生準備程度的落差。
+
+【支持系統層面】技職學校通常沒有一般大學那樣完善的「跨域課程諮詢師」或「導師制」。一般大學有專員幫學生規劃，技職學校呢？可能沒有。這個『支持系統』的缺口，可能導致學生半途放棄。
+
+【時間資源層面】技職學生課務更緊張。當他們發現跨域課程『吃不消』時，會優先放棄跨域而保護主修。
+
+改善方案：
+1. 設計「縮版跨域課程」——3個月內可完成
+2. 設置「跨域課程執行秘書」，專職協助學生
+3. 與業界合作，讓跨域課程中的實務部分納入原本的實習時數
+4. 建立『預警機制』：學生修讀3週後，若發現吃力就可調整
+5. 高教深耕計畫第三期至少20%預算用在『技職跨域課程精進』` 
+          },
+          { 
+            label: '制度創新與問責', 
+            text: `所以，我現在宣布一個新政策：
+• 明年起，所有領取高教深耕經費的技專校院，必須提交『跨域課程完成度改善計畫』
+• 其中要包括對『未完成學生』的根因分析
+• 教育部會根據校院的自我檢討結果，調整下年度經費配置
+• 做得好的校院，預算增加；做得不夠認真的，預算減少
+
+換句話說，我們從『被動統計』變成『主動問責』。學校不能再說『啊，數字降了啦』，必須說『我們發現原因是X，所以我們改進了Y』。` 
+          }
+        ]
+      },
+      {
+        id: 'employment-evidence',
+        label: '質詢5：長期就業成效缺乏',
+        risk: '高風險',
+        question: `部長，我最後一個問題是關於『證據』的。
+
+你一開始說，修過輔系或雙主修的學生，畢業後薪資比較高。根據是什麼？是教育部串接勞動部、財政部的資料，用T檢定做的統計。
+
+但那個資料是107、108學年的數據。今年是2026年。距離那個研究已經7-8年了。
+
+我要問的是：你們最新的追蹤數據在哪裡？111學年的畢業生，現在工作3年了，薪資如何？112學年的畢業生呢？有沒有追蹤？
+
+還是說，教育部只想拿7年前的舊數字來佐證政策？
+
+而且，還有另一個問題：你們有沒有考慮過『選擇效應』？也就是說，會去修輔系或雙主修的學生，本來就是比較主動、聰慧、家庭資源較充分的學生。他們薪資比較高，是因為跨域學習？還是因為他們本身就是優秀的學生？
+
+你們有沒有做『因果推論研究』？如果沒有，那你們的薪資差異數據，其實是在『說故事』而不是『說科學』。
+
+部長，你怎麼回應？`,
+        evidence: [
+          { 
+            label: '薪資差異統計', 
+            value: '107-108年度資料', 
+            detail: 'T檢定結果顯示跨域學習者薪資高於無跨域' 
+          },
+          { 
+            label: '104人力銀行近期數據', 
+            value: '近5千人樣本(2019-2023)', 
+            detail: '商管×數學電算增薪7千元(增幅21%)' 
+          },
+          { 
+            label: '建議追蹤機制', 
+            value: '長期追蹤研究計畫', 
+            detail: '與大學合作進行5年追蹤' 
+          }
+        ],
+        responses: [
+          { 
+            label: '坦白承認與改進承諾', 
+            text: `委員點出了我們最大的軟肋，我必須誠實承認。
+
+第一，資料確實老舊。我們用的107、108學年資料，是因為那是目前能做『畢業後3年追蹤』最新的完整資料集。但委員說得對，7-8年前的薪資水準跟現在差很多。我們應該有更新的資料。
+
+第二，關於『選擇效應』。委員提得非常好。這確實是因果推論的核心問題。
+
+我坦白說：教育部的那個分析，主要是『關聯性分析』，不是『因果分析』。我們展示的是『有跨域學習的人薪資較高』，但我們沒有完全控制住『這些人本身是否就比較優秀』的問題。
+
+所以，我的承諾：
+1. 與台灣經濟研究院合作，進行因果推論研究（傾向分數配對法或雙重差分法）
+2. 年底前公布111、112學年畢業生的初步追蹤結果（至少追蹤2年薪資軌跡）
+3. 建立『跨域學習成效儀表板』，在校務資訊公開平台上透明公開所有追蹤資料` 
+          },
+          { 
+            label: '研究方法論進展', 
+            text: `做『隨機對照試驗』（RCT）在教育政策上幾乎不可能——我們不能隨機決定『你修跨域、你不修』。學生本身的選擇就已經反映他們的能力和動機。追蹤5-10年的人生軌跡，變數太多（轉職、出國、創業）。
+
+所以我們用『觀察性研究』試圖逼近因果推論。但委員說得對，這不夠完美。
+
+我們正在做什麼？
+1. 與國立台灣大學、政治大學校務研究中心合作，進行『長期追蹤研究』（至少5年）
+2. 建立『自然實驗』設計：利用某些校院『不提供跨域課程』的事實做對照組，或利用『課程已滿額』的學生做自然的反事實組
+3. 在校務資料庫層級建立『微觀追蹤機制』，每所學校須在內部追蹤長期就業成效` 
+          },
+          { 
+            label: '決策與科學的平衡', 
+            text: `我必須坦白說：即使我們做了因果推論研究，也只能告訴我們『平均而言』跨域學習帶來多少薪資提升。但對個別學生而言，效果可能不同。這是社會科學的侷限。
+
+有些人可能會說『既然不能證明因果，為什麼還要推』。但這樣的標準會導致『分析癱瘓』。
+
+所以，我的回應是：
+1. 是的，我們用的是『關聯性分析』，不是『因果分析』
+2. 但在『關聯性』之上，我們有充分的理由相信有因果性
+3. 我承諾會進行更嚴謹的因果推論研究
+4. 但同時，我不會因為『無法達到完全的科學完美』就放棄推動政策
+
+我更關心的是用最嚴謹的方法持續改進。委員的批評讓我們變得更嚴謹，這是我們應該感謝的。` 
+          }
+        ]
+      }
+    ];
+
+    function renderScenarios() {
+      const selector = document.getElementById('scenarioSelector');
+      selector.innerHTML = scenarios.map((s, i) => 
+        `<button class="scenario-btn ${i === 0 ? 'active' : ''}" onclick="selectScenario(${i})">${s.label}</button>`
+      ).join('');
+    }
+
+    function selectScenario(index) {
+      document.querySelectorAll('.scenario-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+      
+      const s = scenarios[index];
+      
+      document.getElementById('riskBadge').innerHTML = `<div class="risk-badge risk-high">⚠️ 風險等級：${s.risk}</div>`;
+      
+      document.getElementById('questionContent').innerHTML = `
+        <div class="question-box">
+          <h3>立委提問</h3>
+          <p>"${s.question}"</p>
+        </div>
+      `;
+      
+      document.getElementById('evidenceContent').innerHTML = s.evidence.map(e => `
+        <div class="evidence-item">
+          <div class="evidence-label">${e.label}</div>
+          <div class="evidence-value">${e.value}</div>
+          <div class="evidence-detail">${e.detail}</div>
+        </div>
+      `).join('');
+      
+      document.getElementById('responseContent').innerHTML = `<div class="strategy-type">推薦回應策略</div>` + s.responses.map(r => `
+        <div class="response-item">
+          <div class="response-label">${r.label}</div>
+          <div class="response-text">${r.text}</div>
+        </div>
+      `).join('');
+    }
+
+    renderScenarios();
+    selectScenario(0);
+  </script>
+</body>
+</html>

@@ -194,11 +194,40 @@
       padding-top: 1.2rem;
       border-top: 1px solid #e0e0e0;
       flex-wrap: wrap;
+      flex-direction: column;
+    }
+    
+    .extension-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .extension-input-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .extension-input-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      min-height: 80px;
+      box-sizing: border-box;
+    }
+    
+    .extension-input-group textarea:focus {
+      outline: none;
+      border-color: #0066cc;
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
     }
     
     .btn {
-      flex: 1;
-      min-width: 140px;
       padding: 10px 14px;
       border: 1px solid #ddd;
       background: white;
@@ -224,6 +253,65 @@
     .btn.primary:hover {
       background: #0052a3;
       border-color: #0052a3;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .ai-response-container {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .ai-response-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .loading-spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #0066cc;
+      border-top: 2px solid transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .ai-response-box {
+      background: #f0f8ff;
+      padding: 1rem;
+      border-radius: 6px;
+      border-left: 3px solid #0066cc;
+    }
+    
+    .ai-response-text {
+      font-size: 13px;
+      color: #0052a3;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .error-message {
+      background: #fee;
+      padding: 1rem;
+      border-radius: 6px;
+      border-left: 3px solid #c33;
+      color: #c33;
+      font-size: 13px;
     }
     
     .right-column {
@@ -252,6 +340,17 @@
       font-weight: 600;
       margin-bottom: 8px;
     }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .button-row .btn {
+      flex: 1;
+      min-width: 140px;
+    }
   </style>
 </head>
 <body>
@@ -273,8 +372,15 @@
           <div id="riskBadge"></div>
           <div id="questionContent"></div>
           <div class="action-buttons">
-            <button class="btn" onclick="alert('在 Claude Projects 中繼續提問，取得更多版本的質詢文本')">更激進的問法</button>
-            <button class="btn" onclick="alert('在 Claude Projects 中提問，獲得不同角度的質詢')">換個角度</button>
+            <div class="extension-input-group">
+              <label for="extensionQuestion">💡 延伸追問</label>
+              <textarea id="extensionQuestion" placeholder="請輸入您想追問的問題或延伸議題..."></textarea>
+              <div class="button-row">
+                <button class="btn primary" onclick="generateAIResponse()">生成專用提示詞</button>
+                <button class="btn" onclick="document.getElementById('extensionQuestion').value = ''">清空</button>
+              </div>
+            </div>
+            <div id="aiResponseSection"></div>
           </div>
         </div>
         
@@ -293,10 +399,6 @@
               建議回應策略
             </h2>
             <div id="responseContent"></div>
-            <div class="action-buttons">
-              <button class="btn" onclick="alert('複製本回應到 Claude Projects，請求生成新聞稿版本')">生成新聞稿</button>
-              <button class="btn primary" onclick="alert('複製本回應到 Claude Projects，邀請 Claude 扮演立委進行追蹤質詢')">角色練習</button>
-            </div>
           </div>
         </div>
       </div>
@@ -326,23 +428,40 @@
           { 
             label: '高教深耕優良實務認可', 
             value: '21例優良實務', 
-            detail: '公7校9例、私12校12例' 
+            detail: '各校創新跨領域課程獲國教署認可' 
           }
         ],
         responses: [
           { 
-            label: '核心邏輯轉變', 
-            text: `感謝委員的提醒。輔系比率下降確實是事實，但這反映的不是政策失效，而是學生學習選擇的進化。同時期我們看到雙主修比率從106年的1.50%穩定上升到113年的2.14%，成長43%。畢業生取得雙主修資格的實際人數，從106年的1,570人增加到113年的2,234人。
+            label: '澄清數據與框架', 
+            text: `委員引用的輔系數據確實下降，但背景脈絡很重要。我來說明：
 
-這顯示，在我們鼓勵跨領域學習的政策下，許多學生選擇了更深度的雙主修，而非相對較淺的輔系。我們的目標不是追求輔系比率最大化，而是實現跨領域學習。數據顯示，這個目標正在達成。` 
+第一，那個數據來自『取得資格』的人數比率。但我們需要區分三個概念：
+1. 修讀人次（嘗試跨域的學生）
+2. 修畢人次（完成課程的學生）
+3. 取得資格（正式認可的學生）
+
+輔系數據確實下降，但那是因為『我們制度在進化』。106年，只有輔系和雙主修兩個選項。現在呢？我們新增了『學程』、『微學程』、『跨域實踐』等四種模式。
+
+學生的選擇更多了，他們『不是不跨域了』，而是『用其他方式跨域了』。`
           },
           { 
-            label: '未完成學生成效', 
-            text: `跨領域課程的就業價值已獲得業界認可。文科生跨工程領域，起薪可增6,000元。商管跨數學電算，起薪增幅達21%。這些不是虛擬的理論，而是104人力銀行近期5,000人樣本的真實數據。` 
+            label: '整體跨域參與成長', 
+            text: `看整個大盤子：跨域學習的參與人次從106年的20,345人，成長到113年的25,634人。成長了26%。
+
+為什麼輔系比率下降，參與率反而上升？因為學生流向了『成本更低、更靈活的跨域方式』。這不是政策失效，反而是『政策成功後的自然演化』。
+
+舊制度下，跨域學習『門檻高、成本高』，所以只有少數熱心的學生去做。現在有了多元選項，更多人願意嘗試，但選擇的形式更多樣。`
           },
           { 
-            label: '後續精進方向', 
-            text: `我承認輔系比率下降可能反映某些問題：課程難度太高？導師輔導不足？學生時間有限？我們都在追查。針對技專校院，我們已制定特別方案，並在跨域彈性修業試辦計畫中納入29所學校（2026年擴大），目的就是讓各類型學生都有機會參與。` 
+            label: '質詢邏輯的反思', 
+            text: `我要尊重委員，但也要指出：這個質詢有個邏輯的陷阱。
+
+委員說『越推越少人修輔系 = 政策失效』。但這個邏輯前提是『輔系比率=政策成功的唯一指標』。
+
+實際上，健康的教育生態是『政策創造條件，學生根據需求做選擇』。一旦選擇增加，某單一選項的比率自然會下降——這叫『多元化』，不叫『失效』。
+
+類比：智能手機普及後，傻瓜相機的銷售比率下降了。但不代表『相機產業失效』，而代表『消費者有了新選擇』。`
           }
         ]
       },
@@ -626,6 +745,8 @@
       }
     ];
 
+    let currentScenarioIndex = 0;
+
     function renderScenarios() {
       const selector = document.getElementById('scenarioSelector');
       selector.innerHTML = scenarios.map((s, i) => 
@@ -634,6 +755,7 @@
     }
 
     function selectScenario(index) {
+      currentScenarioIndex = index;
       document.querySelectorAll('.scenario-btn').forEach((btn, i) => {
         btn.classList.toggle('active', i === index);
       });
@@ -663,8 +785,94 @@
           <div class="response-text">${r.text}</div>
         </div>
       `).join('');
+
+      // 清空輸入框和回應
+      document.getElementById('extensionQuestion').value = '';
+      document.getElementById('aiResponseSection').innerHTML = '';
     }
 
+    function generateAIResponse() {
+      const extensionQuestion = document.getElementById('extensionQuestion').value.trim();
+      
+      if (!extensionQuestion) {
+        alert('請輸入您的延伸追問');
+        return;
+      }
+
+      const currentScenario = scenarios[currentScenarioIndex];
+      
+      // 構建提示詞
+      const prompt = `你是一位教育政策專家，正在幫助某位部長準備立委質詢的回應。
+
+【背景信息】
+質詢標題：${currentScenario.label}
+
+【立委原始質詢】
+"${currentScenario.question}"
+
+【部長預設的回應策略參考】
+${currentScenario.responses.map((r, i) => `${i + 1}. ${r.label}
+${r.text}
+
+`).join('')}
+
+【現在委員進行延伸追問】
+"${extensionQuestion}"
+
+【要求】
+基於上述背景和預設策略，請提供一份簡潔、專業的參考回答。回答應該：
+1. 直面委員的延伸追問
+2. 保持邏輯連貫，與既有的部長立場一致
+3. 使用具體數據和例證
+4. 長度不超過300字
+5. 語氣專業但親切`;
+
+      // 複製到剪貼板
+      navigator.clipboard.writeText(prompt).then(() => {
+        const responseSection = document.getElementById('aiResponseSection');
+        responseSection.innerHTML = `
+          <div class="ai-response-container">
+            <div class="ai-response-header">
+              ✅ 已複製到剪貼板
+            </div>
+            <div class="ai-response-box">
+              <div class="ai-response-text">
+                <strong>您的延伸追問提示詞已準備好！</strong>
+                <br><br>
+                📋 <strong>下一步：</strong>
+                <br>1. 打開 <a href="https://claude.ai" target="_blank" style="color: #0066cc; text-decoration: underline;">Claude</a> 或 Claude Projects
+                <br>2. 在對話框中貼上（Ctrl+V 或 Cmd+V）
+                <br>3. Claude 會根據這個完整上下文為您生成參考回答
+                <br><br>
+                這樣做的好處是能獲得完整的對話上下文和更靈活的互動！
+              </div>
+            </div>
+          </div>
+        `;
+      }).catch(err => {
+        // 復制失敗時，也導向 Claude（提供備用方案）
+        const responseSection = document.getElementById('aiResponseSection');
+        responseSection.innerHTML = `
+          <div class="ai-response-container">
+            <div class="ai-response-box">
+              <div class="ai-response-text">
+                <strong>✨ 為您準備好了延伸追問提示詞！</strong>
+                <br><br>
+                📋 <strong>請按以下步驟操作：</strong>
+                <br>1. 打開 <a href="https://claude.ai" target="_blank" style="color: #0066cc; text-decoration: underline;">Claude</a> 或 Claude Projects
+                <br>2. 複製下方的提示詞內容
+                <br>3. 在對話框中貼上
+                <br>4. Claude 會根據這個完整上下文為您生成參考回答
+                <br><br>
+                <textarea readonly style="width: 100%; height: 150px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; font-size: 11px; margin-top: 8px;">${prompt}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // 頁面載入時初始化
     renderScenarios();
     selectScenario(0);
   </script>
